@@ -1,0 +1,33 @@
+package uk.ac.newcastle.enterprisemiddleware.booking;
+
+import javax.inject.Inject;
+import javax.transaction.Transactional;
+import javax.validation.Valid;
+import javax.ws.rs.*;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+
+@Path("/bookings")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class BookingResource {
+
+    @Inject
+    BookingRepository repository;
+
+    @GET
+    public Response getAllBookings() {
+        return Response.ok(repository.findAll()).build();
+    }
+
+    @POST
+    @Transactional
+    public Response createBooking(@Valid Booking booking) {
+
+        repository.persist(booking);
+
+        return Response.status(Response.Status.CREATED)
+                .entity(booking)
+                .build();
+    }
+}
