@@ -20,6 +20,19 @@ public class FlightResource {
         return Response.ok(repository.findAll()).build();
     }
 
+    @GET
+    @Path("/{id}")
+    public Response getFlightById(@PathParam("id") Long id) {
+
+        Flight flight = repository.findById(id);
+
+        if (flight == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        return Response.ok(flight).build();
+    }
+
     @POST
     @Transactional
     public Response createFlight(@Valid Flight flight) {

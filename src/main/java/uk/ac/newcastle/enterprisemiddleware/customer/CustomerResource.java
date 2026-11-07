@@ -20,6 +20,19 @@ public class CustomerResource {
         return Response.ok(repository.findAll()).build();
     }
 
+    @GET
+    @Path("/{id}")
+    public Response getCustomerById(@PathParam("id") Long id) {
+
+        Customer customer = repository.findById(id);
+
+        if (customer == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        return Response.ok(customer).build();
+    }
+
     @POST
     @Transactional
     public Response createCustomer(@Valid Customer customer) {

@@ -25,4 +25,8 @@ public class BookingRepository {
     public void persist(Booking booking) {
         em.persist(booking);
     }
+
+    public void update(Booking booking) {
+        em.merge(booking);
+    }
 }
