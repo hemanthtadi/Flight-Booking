@@ -1,9 +1,13 @@
 package uk.ac.newcastle.enterprisemiddleware.flight;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import uk.ac.newcastle.enterprisemiddleware.booking.Booking;
+
 import javax.persistence.*;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Positive;
-
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "flight")
@@ -24,6 +28,10 @@ public class Flight {
 
     @Positive
     private double price;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "flight", cascade = CascadeType.REMOVE)
+    private List<Booking> bookings = new ArrayList<>();
 
     public Flight() {
     }
@@ -66,5 +74,13 @@ public class Flight {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public List<Booking> getBookings() {
+        return bookings;
+    }
+
+    public void setBookings(List<Booking> bookings) {
+        this.bookings = bookings;
     }
 }

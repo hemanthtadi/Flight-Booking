@@ -25,4 +25,8 @@ public class CustomerRepository {
     public void persist(Customer customer) {
         em.persist(customer);
     }
+
+    public void delete(Customer customer) {
+        em.remove(em.contains(customer) ? customer : em.merge(customer));
+    }
 }

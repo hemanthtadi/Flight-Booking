@@ -25,4 +25,8 @@ public class FlightRepository {
     public void persist(Flight flight) {
         em.persist(flight);
     }
+
+    public void delete(Flight flight) {
+        em.remove(em.contains(flight) ? flight : em.merge(flight));
+    }
 }
