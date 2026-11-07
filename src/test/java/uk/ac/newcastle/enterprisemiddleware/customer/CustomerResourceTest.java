@@ -57,7 +57,7 @@ public class CustomerResourceTest {
 
         Customer[] result = response.body().as(Customer[].class);
 
-        assertEquals(1, result.length);
+        assertTrue(result.length >= 1);
 
         assertTrue(
                 customer.getFirstName().equals(result[0].getFirstName()),

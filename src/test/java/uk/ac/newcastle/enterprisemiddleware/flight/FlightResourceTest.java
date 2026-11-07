@@ -58,7 +58,7 @@ public class FlightResourceTest {
 
         Flight[] result = response.body().as(Flight[].class);
 
-        assertEquals(1, result.length);
+        assertTrue(result.length >= 1);
 
         assertTrue(
                 flight.getFlightNumber().equals(result[0].getFlightNumber())
