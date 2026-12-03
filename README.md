@@ -1,18 +1,68 @@
-# CSC8104 Quickstart Project
+# Flight Booking and Travel Agent API
 
-This quickstart project is provided for students on the CSC8104 Enterprise Middleware module and provides a foundation for starting their coursework. Students are expected to download and build their solution within the provided project and should not aim to create a new project from scratch.
+A Quarkus REST API for managing customers, flights, and bookings. The project also supports guest checkout and combined travel bookings by integrating with independent Hotel and Taxi APIs.
 
-Within the project there is an example REST service for creating and storing contacts which can be accessed via the Swagger UI endpoint (http://localhost:8080/q/swagger-ui). It is encouraged that students spend spend time reading through this code to gain a strong understanding of how the project works. Not only this, but students are also encouraged to follow a similar packaging structure.
+## Features
 
-Students are not required to remove the contact service and can leave this functionality in their submission.
+| Component | Supported operations |
+| --- | --- |
+| Customers | Create, list, and delete customers |
+| Flights | Create, list, and delete flights |
+| Bookings | Create, list, and cancel flight bookings |
+| Guest bookings | Create a customer and a flight booking in a single transaction |
+| Travel agent | Create, list, and cancel combined travel bookings |
 
-Throughout the coursework specification there are many links to various guides to help you complete the coursework. It is strongly encouraged that you spend time working through these guides before attempting to implement the specification requirements.
+The API validates incoming requests and documents endpoints, request bodies, responses, and error codes through Swagger UI.
 
-## Running the application in dev mode
+## How the Project Works
 
-You can run your application in dev mode that enables live coding using:
-```shell script
-./mvnw compile quarkus:dev -D"net.bytebuddy.experimental"
+### Part 1 — Flight Booking Service
+
+The service exposes REST resources for customers, flights, and bookings. Each resource uses a repository to persist its corresponding JPA entity.
+
+### Part 2 — Persistence and Transactions
+
+- **Cascade deletion.** Deleting a customer or flight removes its associated bookings, preserving referential integrity.
+- **Guest booking.** The service uses JTA `UserTransaction` to create a customer and the associated booking in one transaction. If booking creation fails after customer creation, the transaction rolls back both operations.
+
+### Part 3 — Travel Agent Service
+
+The Travel Agent service combines a local flight booking with Hotel and Taxi bookings through MicroProfile REST Clients. It uses a dedicated entity and repository to persist travel-agent bookings.
+
+If a Hotel or Taxi request fails, the service rolls back the local flight booking. Hotel and Taxi manage their own data, so undoing a reservation already created by either remote service requires a separate cancellation request.
+
+During integration testing, the Hotel API sometimes returned `CUSTOMER_NOT_FOUND` or `HOTEL_NOT_FOUND` when the required records were missing from its dataset. The service uses input validation, logging, and error handling to help diagnose these failures.
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Quarkus | Application framework and REST API |
+| JPA | Entity persistence and relationships |
+| JTA | Transaction handling for guest bookings |
+| MicroProfile REST Client | Hotel and Taxi API integration |
+| Swagger/OpenAPI | Interactive API documentation |
+| REST Assured | REST integration testing |
+| Maven | Build and test execution |
+| Git and GitHub | Version control and source hosting |
+| OpenShift | Application deployment |
+
+## Testing
+
+Run the Maven test suite:
+
+```bash
+mvn test
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at http://localhost:8080/q/dev/.
+REST Assured tests cover customer, flight, booking, guest booking, and travel-agent resources. They exercise resource creation and retrieval, booking cancellation, transaction handling, and error responses.
+
+To build the application and run the test suite:
+
+```bash
+mvn clean package
+```
+
+## Deployment
+
+The Flight Booking Service was deployed to OpenShift. To explore the deployed API, open `/q/swagger-ui/` on the service's OpenShift route.
